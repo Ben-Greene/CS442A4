@@ -18,16 +18,19 @@ using namespace std;
 //Prototypes
 vector<string> getTokenVector(string);
 
+
 int main(){
 
-     char cwd[1024];
+     char cwd[1024]; //initalize char array for working directory
+     vector<string> histVec; //store entered values from user into vector
    
     while(true){ //Infinite Loop for terminal
         string userInput;
         cout << "calzone@eStout-ComputerName:$ ";
         getline(cin, userInput);
         vector<string> cmdTokens = getTokenVector(userInput);
-
+        histVec.push_back(userInput);
+        
         if(userInput == "exit"){
             exit(0);
         } 
@@ -35,10 +38,16 @@ int main(){
         //Check for STDIn and STDOut Redirection
 
 
-        if(userInput == "pwd"){
+        if(userInput == "pwd"){ //print working directory
             string currdir = getcwd(cwd, sizeof(cwd));
             cout<<currdir<<endl; 
-        } else { //execvp
+        }
+        if(userInput == "history"){ //print user history
+           for(int i = 0; i < histVec.size(); i++){ 
+            cout<<i+1<<" "<<histVec[i]<<endl;
+           }
+        } 
+        else { //execvp
             cout << "Running execvp here :)" << endl;
         }
 
@@ -54,5 +63,6 @@ stringstream streamObj = stringstream(userLine);
 string currentToken;
 while(streamObj >> currentToken){
 tmpVec.push_back(currentToken);
+}
 }
 
