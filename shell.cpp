@@ -17,6 +17,7 @@ using namespace std;
 
 //Prototypes
 vector<string> getTokenVector(string);
+string getSpecialStatus(string);
 
 int main(){
 
@@ -56,3 +57,18 @@ while(streamObj >> currentToken){
 tmpVec.push_back(currentToken);
 }
 
+string getSpecialStatus(string cmd){
+vector<string> tmpVec = getTokenVector(cmd);
+for(int i = 0; i < tmpVec.size(); i++){
+if(tmpVec[i] == "|"){
+return "| found in position " + to_string(i) + ", No <, No >\n";
+}
+if(tmpVec[i] == "<"){
+return "No |, < found in position " + to_string(i) + ", No >\n";
+}
+if(tmpVec[i] == ">"){
+return "No |, No <, > found in position " + to_string(i) + "\n";
+}
+}//end of for loop
+return "No |, No <, No >\n";
+}//end of getSpecialStatus
