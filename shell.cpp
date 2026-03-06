@@ -40,31 +40,3 @@ int main(){
         //run cmd
     }
 }
-
-bool contained(string target, string substring){
-    return target.find(substring) != string::npos;
-}//end of contained
-
-
-bool validCMD(string cmd){
-    ifstream inFile;
-    string input;
-    inFile.open("validCMD.txt");
-
-    //getting first line to check for "./" operation
-    getline(inFile, input);
-    if(contained(cmd, input)){
-	    inFile.close();
-        return true;
-    }
-
-    //continue reading normally
-    while(getline(inFile, input)){
-	    if(cmd == input){
-		    inFile.close();
-		    return true;
-	    }
-    }
-    inFile.close();
-    return false;
-}//end of validCMD
