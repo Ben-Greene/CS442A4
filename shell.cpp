@@ -6,7 +6,10 @@ using namespace std;
 //Prototypes
 
 int main(){
-    cout << "Hello World!" << endl;
-    cout << "Test 2" << endl;
-    return 0;
+    while(true){ //Infinite Loop for terminal
+        string userInput;
+        cout << "calzone@eStout-ComputerName:$ ";
+        getline(cin, userInput);
+        cout << userInput << endl;
+    }
 }
