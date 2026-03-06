@@ -11,12 +11,12 @@ Project use for University of Wisconsin - STOUT
 #include <unistd.h>
 #include <string>
 #include <stdlib.h>
+#include <sstream>
 
 using namespace std;
 
 //Prototypes
-bool validCMD(string);
-bool contained(string, string);
+vector<string> getTokenVector(string);
 
 int main(){
 
@@ -26,17 +26,33 @@ int main(){
         string userInput;
         cout << "calzone@eStout-ComputerName:$ ";
         getline(cin, userInput);
+        vector<string> cmdTokens = getTokenVector(userInput);
 
         if(userInput == "exit"){
             exit(0);
-        }
-        else if(userInput == "pwd"){
+        } 
+
+        //Check for STDIn and STDOut Redirection
+
+
+        if(userInput == "pwd"){
             string currdir = getcwd(cwd, sizeof(cwd));
-            cout<<currdir<<endl;
-            
+            cout<<currdir<<endl; 
+        } else { //execvp
+            cout << "Running execvp here :)" << endl;
         }
-        //tokenize
-        //validate cmd
-        //run cmd
+
+        //Reset the STDIn and STDOut
+
     }
+} //end of main method
+
+vector<string> getTokenVector(string userLine){
+vector<string> tmpVec;
+
+stringstream streamObj = stringstream(userLine);
+string currentToken;
+while(streamObj >> currentToken){
+tmpVec.push_back(currentToken);
 }
+
