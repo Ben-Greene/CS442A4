@@ -35,10 +35,12 @@ int main(){
         //Check for STDIn and STDOut Redirection
 
 
-        if(userInput == "pwd"){
+        else if(userInput == "pwd"){
             string currdir = getcwd(cwd, sizeof(cwd));
             cout<<currdir<<endl; 
-        } else { //execvp
+        
+        }
+        else { //execvp
             cout << "Running execvp here :)" << endl;
         }
 
