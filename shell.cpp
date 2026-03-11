@@ -12,6 +12,10 @@ Project use for University of Wisconsin - STOUT
 #include <string>
 #include <stdlib.h>
 #include <sstream>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <string>
 
 using namespace std;
 
@@ -78,13 +82,62 @@ void useOperation(vector<string> tokenCMD, int specialPos){
         char * args1_cstr[args1.size() + 1];
         char * args2_cstr[args2.size() + 1];
 
-        for(int i = 0; i < args1_cstr.size(); i++){
-            args1_cstr[i] = (char*) args1_cstr.c_str();
+        for(int i = 0; i < args1.size(); i++){
+            args1_cstr[i] = (char*) args1[i].c_str();
+        }
+        args1_cstr[args1.size()] = NULL;
+        for(int i = 0; i < args2.size(); i++){
+            args2_cstr[i] = (char*) args2[i].c_str();
+        }
+        args2_cstr[args2.size()] = NULL;
+
+        //Set up for Piping and Forking
+        int fd_pipe[2];
+        pid_t curr_pid;
+
+        if(pipe(fd_pipe) < 0){
+            perror("Could not Pipe; Exiting Program.");
+            exit(1);
         }
 
-        for(int i = 0; i < args2_cstr.size(); i++){
-            args2_cstr[i] = (char*) args2_cstr.c_str();
+        //Creating a Child instance
+        if((curr_pid = fork()) == -1) {
+	        perror("Failed to create Child Instance; Exiting Program.");
+	        exit(1);
         }
 
+        //Running First Command
+        //In - 0, Out - 1, Err - 2
+        //pipe_index = 0 -> read, pipe_index = 1 -> write
+        if(curr_pid == 0){ //Child Process
+            dup2(fd_pipe[1], 1); //Redirect STDOUt to pipe
+            close(fd_pipe[0]); //Closing original descriptors
+            close(fd_pipe[1]);
+
+            execvp(args1_cstr[0], args1_cstr);
+            perror("Failed to change the execution image. Exiting Program.");
+	        exit(1);
+        }
+
+        //Creating a Second Child instance for second input
+        if((curr_pid = fork()) == -1) {
+	        perror("Failed to create Child Instance; Exiting Program.");
+	        exit(1);
+        }
+
+        if(curr_pid == 0){
+            dup2(fd_pipe[0], 0);
+            close(fd_pipe[0]); //Closing original descriptors
+            close(fd_pipe[1]);
+            
+            execvp(args2_cstr[0], args2_cstr);
+            perror("Failed to change the execution image. Exiting Program.");
+	        exit(1);            
+        }
+
+        close(fd_pipe[0]);
+        close(fd_pipe[1]);
+        wait(NULL);
+        wait(NULL);
     }
 }//end of useOperation
