@@ -17,11 +17,12 @@ using namespace std;
 
 //Prototypes
 vector<string> getTokenVector(string);
-string getSpecialStatus(string);
+int findSpecialCharacterPos(vector<string>);
+void useOperation(vector<string>, int);
 
 int main(){
-
-     char cwd[1024];
+    char cwd[1024];
+    int specialPos = -1;
    
     while(true){ //Infinite Loop for terminal
         string userInput;
@@ -29,18 +30,15 @@ int main(){
         getline(cin, userInput);
         vector<string> cmdTokens = getTokenVector(userInput);
 
-        if(userInput == "exit"){
+        if(userInput == "exit"){ //exit
             exit(0);
-        } 
-
-        //Check for STDIn and STDOut Redirection
-
-
-        if(userInput == "pwd"){
+        } else if(userInput == "pwd"){ //pwd
             string currdir = getcwd(cwd, sizeof(cwd));
             cout<<currdir<<endl; 
+        } else if((specialPos = findSpecialCharacterPos(cmdTokens)) != -1){ // '>', '<', '|'
+            useOperation(cmdTokens, specialPos);
         } else { //execvp
-            cout << "Running execvp here :)" << endl;
+            
         }
 
         //Reset the STDIn and STDOut
@@ -49,26 +47,44 @@ int main(){
 } //end of main method
 
 vector<string> getTokenVector(string userLine){
-vector<string> tmpVec;
+    vector<string> tmpVec;
 
-stringstream streamObj = stringstream(userLine);
-string currentToken;
-while(streamObj >> currentToken){
-tmpVec.push_back(currentToken);
+    stringstream streamObj = stringstream(userLine);
+    string currentToken;
+    while(streamObj >> currentToken){
+        tmpVec.push_back(currentToken);
+    }   
+    return tmpVec;
 }
 
-string getSpecialStatus(string cmd){
-vector<string> tmpVec = getTokenVector(cmd);
-for(int i = 0; i < tmpVec.size(); i++){
-if(tmpVec[i] == "|"){
-return "| found in position " + to_string(i) + ", No <, No >\n";
-}
-if(tmpVec[i] == "<"){
-return "No |, < found in position " + to_string(i) + ", No >\n";
-}
-if(tmpVec[i] == ">"){
-return "No |, No <, > found in position " + to_string(i) + "\n";
-}
-}//end of for loop
-return "No |, No <, No >\n";
-}//end of getSpecialStatus
+int findSpecialCharacterPos(vector<string> tokenCMD){
+    for(int i = 0; i < tokenCMD.size(); i++){
+        if(tokenCMD[i] == "|" || tokenCMD[i] == "<" || tokenCMD[i] == ">"){
+            return i;
+        }
+    }//end of for loop
+    return -1;
+}//end of findSpecialCharacterPos
+
+void useOperation(vector<string> tokenCMD, int specialPos){
+    vector<string> args1(tokenCMD.begin(), tokenCMD.begin() + specialPos);
+    vector<string> args2(tokenCMD.begin() + specialPos + 1, tokenCMD.end());
+    if(tokenCMD[specialPos] == ">"){ //REDIRECT OUTPUT
+        
+    } else if (tokenCMD[specialPos] == "<"){ //REDIRECT INPUT
+
+    } else { //PIPING
+        //Convert to C-Strings
+        char * args1_cstr[args1.size() + 1];
+        char * args2_cstr[args2.size() + 1];
+
+        for(int i = 0; i < args1_cstr.size(); i++){
+            args1_cstr[i] = (char*) args1_cstr.c_str();
+        }
+
+        for(int i = 0; i < args2_cstr.size(); i++){
+            args2_cstr[i] = (char*) args2_cstr.c_str();
+        }
+
+    }
+}//end of useOperation
