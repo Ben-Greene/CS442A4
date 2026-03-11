@@ -73,11 +73,41 @@ int findSpecialCharacterPos(vector<string> tokenCMD){
 void useOperation(vector<string> tokenCMD, int specialPos){
     vector<string> args1(tokenCMD.begin(), tokenCMD.begin() + specialPos);
     vector<string> args2(tokenCMD.begin() + specialPos + 1, tokenCMD.end());
-    if(tokenCMD[specialPos] == ">"){ //REDIRECT OUTPUT
-        
-    } else if (tokenCMD[specialPos] == "<"){ //REDIRECT INPUT
+    if(tokenCMD[specialPos] == ">"){ //REDIRECT OUTPUT -----------------------------------------
+        //Grabbing output file
+        string outputFile = args2[0];
+        //Fork and run execvp to run command
+        pid_t pid;
+        if((pid = fork()) == -1){
+	        perror("Failed to create Child Instance; Exiting Program.");
+	        exit(1);
+        }
 
-    } else { //PIPING
+        if(pid > 0){ //Parent
+            wait(0);
+        } else { //Child
+        //Creating C-String for execvp
+        char * args1_cstr[args1.size() + 1];
+        for(int i = 0; i < args1.size(); i++){
+	        args1_cstr[i] = (char*) args1[i].c_str();
+        }
+        args1_cstr[args1.size()] = NULL;
+
+        //Change output to file
+        int outFd = open(((char*)outputFile.c_str()), O_WRONLY | O_CREAT, 0666);
+        int orgOut = dup(1);
+        dup2(outFd, 1);
+
+        //Run command that will redirect to output file
+        if(execvp(args1_cstr[0], args1_cstr) < 0){
+	        perror("Failled to change the execution image. Exiting Program.");
+	        exit(1);
+        }
+            dup2(orgOut, 1);
+        }
+    } else if (tokenCMD[specialPos] == "<"){ //REDIRECT INPUT ----------------------------------
+
+    } else { //PIPING --------------------------------------------------------------------------
         //Convert to C-Strings
         char * args1_cstr[args1.size() + 1];
         char * args2_cstr[args2.size() + 1];

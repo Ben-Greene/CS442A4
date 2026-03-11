@@ -1,0 +1,7 @@
+total 96
+-rw-r--r-- 1 alexwitt alexwitt    13 Mar  6 13:27 README.txt
+-rwxr-xr-x 1 alexwitt alexwitt 53696 Mar 11 18:02 a.out
+-rw-r--r-- 1 alexwitt alexwitt    36 Mar 11 18:03 outredirect.txt
+-rw-r--r-- 1 alexwitt alexwitt  5263 Mar 11 18:04 shell.cpp
+-rw-r--r-- 1 alexwitt alexwitt   173 Mar 11 17:21 test.cpp
+-rwxr-xr-x 1 alexwitt alexwitt 17320 Mar 11 11:19 testProgram
