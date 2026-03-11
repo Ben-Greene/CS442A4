@@ -100,13 +100,43 @@ void useOperation(vector<string> tokenCMD, int specialPos){
 
         //Run command that will redirect to output file
         if(execvp(args1_cstr[0], args1_cstr) < 0){
-	        perror("Failled to change the execution image. Exiting Program.");
+	        perror("Failed to change the execution image. Exiting Program.");
 	        exit(1);
         }
             dup2(orgOut, 1);
         }
     } else if (tokenCMD[specialPos] == "<"){ //REDIRECT INPUT ----------------------------------
+        //Grabbing input file
+        string inputFile = args2[0];
+        //Fork and run execvp to run command
+        pid_t pid;
+        if((pid = fork()) == -1){
+	        perror("Failed to create Child Instance; Exiting Program.");
+	        exit(1);
+        }
 
+        if(pid > 0){ //Parent
+            wait(0);
+        } else { //Child
+        //Creating C-String for execvp
+        char * args1_cstr[args1.size() + 1];
+        for(int i = 0; i < args1.size(); i++){
+	        args1_cstr[i] = (char*) args1[i].c_str();
+        }
+        args1_cstr[args1.size()] = NULL;
+
+        //Change input to file
+        int inFd = open(((char*)inputFile.c_str()), O_RDONLY);
+        int orgIn = dup(0);
+        dup2(inFd, 0);
+
+        //Run command that will redirect to output file
+        if(execvp(args1_cstr[0], args1_cstr) < 0){
+	        perror("Failed to change the execution image. Exiting Program.");
+	        exit(1);
+        }
+            dup2(orgIn, 0);
+        }
     } else { //PIPING --------------------------------------------------------------------------
         //Convert to C-Strings
         char * args1_cstr[args1.size() + 1];
