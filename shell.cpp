@@ -74,8 +74,14 @@ void useOperation(vector<string> tokenCMD, int specialPos){
     vector<string> args1(tokenCMD.begin(), tokenCMD.begin() + specialPos);
     vector<string> args2(tokenCMD.begin() + specialPos + 1, tokenCMD.end());
     if(tokenCMD[specialPos] == ">"){ //REDIRECT OUTPUT -----------------------------------------
-        //Grabbing output file
+        //Grabbing output file. Clearing the file if it exists
         string outputFile = args2[0];
+
+        if(access(outputFile.c_str(), F_OK) != -1){ //Returns true if it exists
+            ofstream temp(outputFile, ios::trunc);
+            temp.close();
+        }
+
         //Fork and run execvp to run command
         pid_t pid;
         if((pid = fork()) == -1){
