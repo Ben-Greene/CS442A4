@@ -46,22 +46,23 @@ int main(){
             continue; // If blank input, just keeps going 
         }
 
-        if(cmdTokens[0] == "exit"){
+        else if(cmdTokens[0] == "exit"){
             Write_Hist_File();
             exit(0);
         } 
 
         //Check for STDIn and STDOut Redirection
-
+        else if((specialPos = findSpecialCharacterPos(cmdTokens)) != -1){ // '>', '<', '|'
+                    useOperation(cmdTokens, specialPos);
+                }
 
         else if(cmdTokens[0] == "pwd"){
             string currdir = getcwd(cwd, sizeof(cwd));
             cout<<currdir<<endl; 
         
-        } else if((specialPos = findSpecialCharacterPos(cmdTokens)) != -1){ // '>', '<', '|'
-            useOperation(cmdTokens, specialPos);
-        }
-        if(cmdTokens[0] == "history"){ //print user history
+        } 
+        
+        else if(cmdTokens[0] == "history"){ //print user history
            for(int i = 0; i < histVec.size(); i++){ 
             cout<<i+1<<" "<<histVec[i]<<endl;
            }

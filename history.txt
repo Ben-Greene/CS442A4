@@ -7,3 +7,33 @@ history
 exit
 history
 exit
+pwd
+pwd
+history
+
+
+
+
+
+
+clear
+./testProgram | ./testProgram
+./testProgram | ./testProgram
+history
+exit
+exit
+pwd
+history 
+pwd
+exit
+pwd
+pwd
+exit
+history
+pwd
+./testProgram | ./testProgram
+exit
+history
+pwd
+./testProgram | ./testProgram
+exit
