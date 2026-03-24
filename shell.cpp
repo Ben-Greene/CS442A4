@@ -16,6 +16,7 @@ Project use for University of Wisconsin - STOUT
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <string>
+#include <limits.h>
 
 using namespace std;
 
@@ -28,16 +29,21 @@ void useOperation(vector<string>, int);
 void Read_Hist_File();
 void Write_Hist_File();
 void Create_Hist_File();
+string getUsername();
 
 
 int main(){
     char cwd[1024];
+    
     int specialPos = -1;
     Read_Hist_File(); //reads data from history file to history vector
 
     while(true){ //Infinite Loop for terminal
         string userInput;
-        cout << "calzone@eStout-ComputerName:$ ";
+
+
+        cout<<getUsername();
+        //cout << "calzone@eStout-ComputerName:$ ";
         getline(cin, userInput);
         vector<string> cmdTokens = getTokenVector(userInput);
         histVec.push_back(userInput);
@@ -92,6 +98,22 @@ int main(){
         }
     }
 } //end of main method
+
+string getUsername(){
+    char cwd[1024];
+    char hostname[100];
+     gethostname(hostname, sizeof(hostname));
+     string host = hostname;
+    string root = getcwd(cwd, sizeof(cwd));
+    stringstream streamObj(root);
+    string temp;
+    vector<string> tokens;
+    while(getline(streamObj, temp, '/')){
+        tokens.push_back(temp);
+    }
+    string username = tokens[2] + "@"+host+":";
+    return username;
+}
 
 
 void Read_Hist_File(){

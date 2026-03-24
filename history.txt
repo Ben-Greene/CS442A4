@@ -37,3 +37,28 @@ history
 pwd
 ./testProgram | ./testProgram
 exit
+
+clear
+ls
+ls -l
+pwd
+nano test.txt
+ls
+touch test.txt
+nano test.txt
+rm test.txt
+ls
+ls -l
+
+clear
+makdir TestFolder
+pwd
+pwd
+exit
+exit
+hello
+world
+history 
+clear
+pwd
+exit
