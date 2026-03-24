@@ -62,3 +62,25 @@ history
 clear
 pwd
 exit
+cd testDir
+cd ..
+ls
+pwd
+cd testDir
+ls
+pwd
+mkdir testDir2
+ls
+cd testDir2
+pwd
+cd ..
+cd ..
+cd testDir/testDir2
+cd ..
+cd ..
+cd testDir/testDir2
+pwd
+cd ..
+pwd
+cd ..
+exit

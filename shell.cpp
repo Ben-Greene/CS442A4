@@ -15,7 +15,7 @@ Project use for University of Wisconsin - STOUT
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
-#include <string>
+#include <string.h>
 #include <limits.h>
 
 using namespace std;
@@ -26,23 +26,24 @@ vector<string> histVec; //store entered values from user into vector
 vector<string> getTokenVector(string);
 int findSpecialCharacterPos(vector<string>);
 void useOperation(vector<string>, int);
+vector<string> tokenizeByBackslash(string);
 void Read_Hist_File();
 void Write_Hist_File();
 void Create_Hist_File();
-string getUsername();
+string getUsername(vector<string>);
+void manageDirectory(vector<string>, vector<string>);
 
 
 int main(){
     char cwd[1024];
-    
+    vector<string> currDirectory;
     int specialPos = -1;
     Read_Hist_File(); //reads data from history file to history vector
 
     while(true){ //Infinite Loop for terminal
         string userInput;
 
-
-        cout<<getUsername();
+        cout<<getUsername(currDirectory);
         //cout << "calzone@eStout-ComputerName:$ ";
         getline(cin, userInput);
         vector<string> cmdTokens = getTokenVector(userInput);
@@ -56,6 +57,11 @@ int main(){
             Write_Hist_File();
             exit(0);
         } 
+
+        else if(cmdTokens[0] == "cd"){
+            manageDirectory(cmdTokens, currDirectory);
+        }
+        
 
         //Check for STDIn and STDOut Redirection
         else if((specialPos = findSpecialCharacterPos(cmdTokens)) != -1){ // '>', '<', '|'
@@ -99,19 +105,56 @@ int main(){
     }
 } //end of main method
 
-string getUsername(){
-    char cwd[1024];
-    char hostname[100];
-     gethostname(hostname, sizeof(hostname));
-     string host = hostname;
-    string root = getcwd(cwd, sizeof(cwd));
-    stringstream streamObj(root);
+void manageDirectory(vector<string> cmdTokens, vector<string> currDirectory){
+    char buf[1024];
+    char  *gdir;
+    char  *dir;
+    char  *to;
+    //Attempt to change directory
+    gdir = getcwd(buf, sizeof(buf));
+    dir = strcat(gdir, "/");
+    to = strcat(dir, cmdTokens[1].c_str());
+
+    if(chdir(to) != -1){ //if succesfully changes directory
+        if(cmdTokens[1] == ".."){
+            currDirectory.pop_back();
+        } else {
+            vector<string> temp = tokenizeByBackslash(cmdTokens[1]);
+            for(string token : temp){
+                currDirectory.push_back(token);
+            }
+        }
+    }
+}
+
+vector<string> tokenizeByBackslash(string input){
+    stringstream streamObj(input);
     string temp;
     vector<string> tokens;
     while(getline(streamObj, temp, '/')){
         tokens.push_back(temp);
     }
-    string username = tokens[2] + "@"+host+":";
+    return tokens;
+}
+
+string getUsername(vector<string> currDirectory){
+    //Gets PC name
+    char cwd[1024];
+    char hostname[100];
+    gethostname(hostname, sizeof(hostname));
+    string host = hostname;
+
+    //Get login -r
+    string root = getcwd(cwd, sizeof(cwd));
+    vector<string> tokens = tokenizeByBackslash(root);
+
+    //Construct current directory string
+    string current_directory = "";
+    for(string dir : currDirectory){
+        current_directory = current_directory + "/" + dir;
+    }
+
+    string username = tokens[2] + "@" + host + ":~" + current_directory + "$";
     return username;
 }
 
