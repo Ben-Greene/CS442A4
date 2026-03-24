@@ -1,7 +1,1 @@
-total 92
--rw-r--r-- 1 alexwitt alexwitt    13 Mar  6 13:27 README.txt
--rwxr-xr-x 1 alexwitt alexwitt 54056 Mar 11 22:58 a.out
--rw-r--r-- 1 alexwitt alexwitt     0 Mar 11 23:00 outredirect.txt
--rw-r--r-- 1 alexwitt alexwitt  6430 Mar 11 22:58 shell.cpp
--rw-r--r-- 1 alexwitt alexwitt   173 Mar 11 18:27 test.cpp
--rwxr-xr-x 1 alexwitt alexwitt 17320 Mar 11 11:19 testProgram
+Enter Something: hahahaha lol!!!? Wow!!!

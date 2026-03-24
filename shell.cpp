@@ -49,8 +49,9 @@ int main(){
             string currdir = getcwd(cwd, sizeof(cwd));
             cout<<currdir<<endl; 
         
-        }
-        else { //execvp
+        } else if((specialPos = findSpecialCharacterPos(cmdTokens)) != -1){ // '>', '<', '|'
+            useOperation(cmdTokens, specialPos);
+        } else { //execvp
             cout << "Command '" << cmdTokens[0] << "' not built in, running execvp implementation" << endl;
             vector<char*> args;
 
@@ -73,20 +74,10 @@ int main(){
                 wait(NULL);
             }
         }
-
-        } else if((specialPos = findSpecialCharacterPos(cmdTokens)) != -1){ // '>', '<', '|'
-            useOperation(cmdTokens, specialPos);
-        } else { //execvp
-            
-        }
-
-        //Reset the STDIn and STDOut
-
     }
 } //end of main method
 
 vector<string> getTokenVector(string userLine){
-    vector<string> tmpVec;
     vector<string> tmpVec;
 
     stringstream streamObj = stringstream(userLine);
