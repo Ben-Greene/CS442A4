@@ -103,3 +103,36 @@ cd ..
 cd ..
 exit
 exit
+cd testFolder
+ls
+cd testDir
+cd testDir2
+cd ../..
+exit
+cd testDir/testDir2
+exit
+history
+exit
+cd testDir/testDir2
+exit
+history
+exit
+ls
+exit
+ls
+ls
+g++ shell.cpp
+./a.out
+exit
+pwd
+exit
+cd teestDir
+ls
+cd testDir
+pwd
+cd ..
+pwd
+exit
+[A[A[A[A[B[B[B[B[D[D
+g++ shell.cpp
+exit

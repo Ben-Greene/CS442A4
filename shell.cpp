@@ -5,6 +5,22 @@ https://github.com/Ben-Greene/CS442A4
 Project use for University of Wisconsin - STOUT
 */
 
+/*
+PLEASE SEE README.txt
+EXTRA CREDIT:
+- We utilized a GitHub repository to program together.
+link to repository: https://github.com/Ben-Greene/CS442A4
+
+- We implemented the function "cd".
+  - Our console can go into and go out of directories.
+  - You can hop into one directory at a time or multiple. Same with hoping out.
+    e.g "cd testDir/testDir2" and "cd ../..".
+  - We did NOT add the functionality to hop out and advance to a different directory at the same time like "cd ../testDir".
+  - We did NOT implement "cd  " that would redirect you to the root.
+
+- Honorable Mentions: We added color to the terminal to better readability.
+*/
+
 #include <iostream>
 #include <vector>
 #include <fstream>
@@ -42,6 +58,8 @@ void manageDirectory(vector<string>, vector<string>&);
 
 int main(){
     char cwd[1024];
+    char *root;
+    root = getcwd(cwd, sizeof(cwd));
     vector<string> currDirectory;
     int specialPos = -1;
     Read_Hist_File(); //reads data from history file to history vector
@@ -60,7 +78,9 @@ int main(){
         }
 
         else if(cmdTokens[0] == "exit"){
-
+            if(chdir(root) == -1){
+                cout << RED << "ERROR: COULD NOT EXIT PROPERLY" << RESET << endl;
+            }
             Write_Hist_File();
             exit(0);
         } 
@@ -77,7 +97,7 @@ int main(){
 
         else if(cmdTokens[0] == "pwd"){
             string currdir = getcwd(cwd, sizeof(cwd));
-            cout<<currdir<<endl; 
+            cout<<MAGENTA<<currdir<<RESET<<endl; 
         
         } 
         
@@ -87,7 +107,7 @@ int main(){
            }
         } 
         else { //execvp
-            cout << "Command '" << cmdTokens[0] << "' not built in, running execvp implementation\n" << endl;
+            cout << YELLOW << "Command '" << cmdTokens[0] << "' not built in, running execvp implementation\n" << RESET << endl;
             vector<char*> args;
 
             for(int i = 0; i < cmdTokens.size(); i++){
@@ -135,7 +155,7 @@ void manageDirectory(vector<string> cmdTokens, vector<string>& currDirectory){
         }
     }
     else{
-        cout<<"Folder Does Not Exist YOUFAILTRYAGAIN"<<endl;
+        cout<<RED<<"Folder Does Not Exist YOUFAILTRYAGAIN"<<RESET<<endl;
     }
 }
 
@@ -190,7 +210,7 @@ void Read_Hist_File(){
 void Write_Hist_File(){
     fstream historyFile("history.txt");
     if(!historyFile){
-        cout<<"File not open"<<endl;
+        cout<<RED<<"History file not open"<<RESET<<endl;
     }
 
     for(int i=0; i < histVec.size(); i++){
