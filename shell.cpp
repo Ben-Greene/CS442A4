@@ -18,6 +18,12 @@ Project use for University of Wisconsin - STOUT
 #include <string.h>
 #include <limits.h>
 
+#define MAGENTA "\033[35m"
+#define GREEN   "\033[32m"
+#define RED     "\033[31m"
+#define YELLOW  "\033[33m"
+#define RESET   "\033[0m"
+
 using namespace std;
 
 vector<string> histVec; //store entered values from user into vector
@@ -31,7 +37,7 @@ void Read_Hist_File();
 void Write_Hist_File();
 void Create_Hist_File();
 string getUsername(vector<string>);
-void manageDirectory(vector<string>, vector<string>);
+void manageDirectory(vector<string>, vector<string>&);
 
 
 int main(){
@@ -54,6 +60,7 @@ int main(){
         }
 
         else if(cmdTokens[0] == "exit"){
+
             Write_Hist_File();
             exit(0);
         } 
@@ -80,7 +87,7 @@ int main(){
            }
         } 
         else { //execvp
-            cout << "Command '" << cmdTokens[0] << "' not built in, running execvp implementation" << endl;
+            cout << "Command '" << cmdTokens[0] << "' not built in, running execvp implementation\n" << endl;
             vector<char*> args;
 
             for(int i = 0; i < cmdTokens.size(); i++){
@@ -105,7 +112,7 @@ int main(){
     }
 } //end of main method
 
-void manageDirectory(vector<string> cmdTokens, vector<string> currDirectory){
+void manageDirectory(vector<string> cmdTokens, vector<string>& currDirectory){
     char buf[1024];
     char  *gdir;
     char  *dir;
@@ -116,14 +123,19 @@ void manageDirectory(vector<string> cmdTokens, vector<string> currDirectory){
     to = strcat(dir, cmdTokens[1].c_str());
 
     if(chdir(to) != -1){ //if succesfully changes directory
-        if(cmdTokens[1] == ".."){
-            currDirectory.pop_back();
+        if(cmdTokens[1].find("..") != string::npos){
+            for(string dot : tokenizeByBackslash(cmdTokens[1])){
+                    currDirectory.pop_back();
+            }
         } else {
             vector<string> temp = tokenizeByBackslash(cmdTokens[1]);
             for(string token : temp){
                 currDirectory.push_back(token);
             }
         }
+    }
+    else{
+        cout<<"Folder Does Not Exist YOUFAILTRYAGAIN"<<endl;
     }
 }
 
@@ -154,11 +166,12 @@ string getUsername(vector<string> currDirectory){
         current_directory = current_directory + "/" + dir;
     }
 
-    string username = tokens[2] + "@" + host + ":~" + current_directory + "$";
+    string username = GREEN + tokens[2] + "@" + host + RESET + ":" + MAGENTA + "~"  + current_directory + RESET + "$ ";
     return username;
 }
 
-
+//loads the current history into vector from text file
+//if no history file than create one
 void Read_Hist_File(){
     string fileInput;
     fstream historyFile("history.txt"); //open the file containing the user history
@@ -173,7 +186,7 @@ void Read_Hist_File(){
     historyFile.close();
 
 }
-
+//write new commands to the history file
 void Write_Hist_File(){
     fstream historyFile("history.txt");
     if(!historyFile){
@@ -186,7 +199,7 @@ void Write_Hist_File(){
 
     historyFile.close();
 }
-
+//creates history file if one not found
 void Create_Hist_File(){
     string fileName = "history.txt";
     int outFd = open( ( (char*) fileName.c_str() ),O_CREAT, 0666); //creates history file if one is not already present

@@ -84,3 +84,22 @@ cd ..
 pwd
 cd ..
 exit
+hello
+history
+ls
+exit
+cd testFolder
+cd testFolder2
+cd ../..
+pwd
+cd testFOLDER
+ls
+exit
+cd FOLDER
+cd testFolder
+cd ..
+cd testFolder/testFolder2
+cd ..
+cd ..
+exit
+exit
